@@ -1,6 +1,10 @@
 // Runs in page context. log() is provided by pageLogger.js, injected before this script.
 (() => {
 
+// Guard against the double injection from the 'loading' + 'complete' fallback.
+if (window.__viewAllBranchesInjected) return;
+window.__viewAllBranchesInjected = true;
+
 log("Page loaded, setting up link observer.");
 
 window.__viewAllBranchesDisabled = false;
@@ -40,8 +44,9 @@ const observer = new MutationObserver(() => {
     updateBranchLinks();
 });
 
-// Start observing the whole document for additions of new nodes
-observer.observe(document.body, {
+// Start observing the whole document for additions of new nodes.
+// documentElement (not body) so this is safe when injected early at 'loading'.
+observer.observe(document.documentElement, {
     childList: true,
     subtree: true
 });

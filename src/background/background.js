@@ -1,4 +1,4 @@
-import { log, loggingEnabled } from '../utils/logger.js';
+import { log } from '../utils/logger.js';
 import { injectScript } from '../utils/scripting.js';
 
 function escapeRegex(str) {
@@ -101,11 +101,14 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
 });
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-    if (changeInfo.status !== 'complete') return;
+    // Inject as early as possible ('loading'), with 'complete' as a fallback for
+    // the case where the URL hadn't committed yet on the first 'loading' event.
+    // The injected scripts guard against running twice, so this is idempotent.
+    if (changeInfo.status !== 'loading' && changeInfo.status !== 'complete') return;
     for (const platform of [...platforms, ...allCustomPlatforms()]) {
         if (enabled[platform.enabledKey] && platform.urlPattern.test(tab.url)) {
             log('Matched ' + platform.enabledKey + ', injecting script');
-            injectScript(tabId, platform.script, loggingEnabled);
+            injectScript(tabId, platform.script);
         }
     }
 });

@@ -1,9 +1,5 @@
-export async function injectScript(tabId, file, loggingEnabled) {
-    await chrome.scripting.executeScript({
-        target: { tabId },
-        func: (val) => { window.__loggingEnabled = val; },
-        args: [loggingEnabled]
-    });
+export function injectScript(tabId, file) {
+    // Single round-trip: pageLogger.js reads loggingEnabled from storage itself.
     chrome.scripting.executeScript({
         target: { tabId },
         files: ['utils/pageLogger.js', file]
